@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Caja registradora para pollería versión 1.01</title>
+    <style>
+        body {
+            background: #c6D9E3;
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            background: #c6D9E3;
+            width: 800px;
+            height: 600px;
+            margin: 28px auto 0 auto;
+            box-shadow: 0 0 20px #aaa;
+            border-radius: 10px;
+            position: relative;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #2d3e50;
+            margin-top: 0;
+        }
+        .frame {
+            background: #fff;
+            border-radius: 8px;
+            padding: 30px;
+            min-height: 400px;
+            margin-top: 20px;
+        }
+        .btn {
+            background: #2d3e50;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Caja registradora para pollería versión 1.01</h1>
+        <div class="frame" id="main-frame">
+            <!-- Aquí iría el contenido principal, como el formulario de ventas, inventario, etc. -->
+            <p>Bienvenido al sistema web.</p>
+            <button class="btn" onclick="verDeudas()">Ver Deudas</button>
+        </div>
+    </div>
+    <script>
+        function verDeudas() {
+            alert('Aquí se mostraría la ventana de deudas (DeberWindow).');
+            // Puedes implementar una ventana modal o redirigir a otra página.
+        }
+    </script>
+</body>
+</html>

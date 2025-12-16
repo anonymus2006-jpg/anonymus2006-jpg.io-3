@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Pollería Aguilar</title>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e1e1e, #333);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        
+        .login-container {
+            background: #222;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+        
+        .login-container h1 {
+            margin-bottom: 1.5rem;
+            color: #ffcc00;
+            font-size: 1.8rem;
+        }
+        
+        .login-container input {
+            width: 100%;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            border: 1px solid #444;
+            border-radius: 5px;
+            font-size: 1rem;
+            background: #333;
+            color: #fff;
+        }
+        
+        .login-container input::placeholder {
+            color: #aaa;
+        }
+        
+        .login-container button {
+            background: #ffcc00;
+            color: #222;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s ease;
+        }
+        
+        .login-container button:hover {
+            background: #e6b800;
+        }
+        
+        .error-message {
+            color: #ff6666;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            display: none;
+        }
+        
+        .login-container a {
+            display: block;
+            margin-top: 1rem;
+            color: #ffcc00;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        
+        .login-container a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+
+<body>
+    <script>
+        // Verificar si el usuario ya está autenticado
+        if (localStorage.getItem('isLoggedIn') === 'true') {
+            // Redirigir al menú principal si ya inició sesión
+            window.location.href = "index.html";
+        }
+    </script>
+
+    <div class="login-container">
+        <h1>Iniciar Sesión</h1>
+        <form id="loginForm">
+            <input type="text" id="username" placeholder="Usuario" required>
+            <input type="password" id="password" placeholder="Contraseña" required>
+            <button type="submit">Ingresar</button>
+            <p class="error-message" id="errorMessage">Usuario o contraseña incorrectos</p>
+        </form>
+        <a href="#">¿Olvidaste tu contraseña?</a>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            // Credenciales correctas
+            const validUsername = "Polleria Aguilar";
+            const validPassword = "1234";
+
+            if (username === validUsername && password === validPassword) {
+                // Guardar el estado de inicio de sesión en localStorage
+                localStorage.setItem('isLoggedIn', 'true');
+                localStorage.setItem('username', username);
+
+                // Redirigir al menú principal
+                window.location.href = "index.html";
+            } else {
+                // Mostrar mensaje de error
+                const errorMessage = document.getElementById('errorMessage');
+                errorMessage.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,84 @@
+from tkinter import * import tkinter as tk from ventas import ventas from inventario import inventario from deber import DeberWindow from PIL import Image, ImageTk import os # Cargar variables de entorno try: from dotenv import load_dotenv load_dotenv()
+USERNAME = os.getenv("USERNAME") or "Polleria Aguilar" PASSWORD = os.getenv("PASSWORD") or "1234" except ImportError: USERNAME = "Polleria Aguilar" PASSWORD = "1234" class Container(tk.Frame): def __init__(self, padre, controller): super().__init__(padre)
+self.controller = controller self.configure(bg="#f4f6fb") self.pack(fill="both", expand=True) self.ventas_window = None self.inventario_window = None self.widgets() def show(self, container_class, window_attr): # Evita abrir múltiples ventanas if getattr(self,
+window_attr) is not None and getattr(self, window_attr).winfo_exists(): getattr(self, window_attr).focus() return top_level = tk.Toplevel(self) frame = container_class(top_level) frame.configure(bg="#f4f6fb") frame.pack(fill="both", expand=True) top_level.state('zoomed')
+top_level.resizable(True, True) setattr(self, window_attr, top_level) def on_close(): setattr(self, window_attr, None) top_level.destroy() top_level.protocol("WM_DELETE_WINDOW", on_close) def ventas(self): self.show(ventas, "ventas_window") def inventario(self):
+self.show(inventario, "inventario_window") def deber(self): DeberWindow(self) def widgets(self): # Barra superior topbar = tk.Frame(self, bg="#273c75", height=60) topbar.pack(side="top", fill="x") title = tk.Label(topbar, text="Sistema de Gestión de Pollería",
+bg="#273c75", fg="white", font=("Arial", 24, "bold")) title.pack(pady=10) # Frame principal main_frame = tk.Frame(self, bg="#f4f6fb") main_frame.pack(fill="both", expand=True) # Imagen a la izquierda logo_path = "imagen/registradora.jpg" if os.path.exists(logo_path):
+self.logo = Image.open(logo_path) self.logo = self.logo.resize((320, 320)) self.logo_image = ImageTk.PhotoImage(self.logo) self.logo_label = tk.Label(main_frame, image=self.logo_image, bg="#f4f6fb") else: self.logo_label = tk.Label(main_frame, text="Imagen
+no encontrada", bg="#f4f6fb", font=("Arial", 16, "bold")) self.logo_label.pack(side="left", padx=80, pady=40) # Botones a la derecha button_frame = tk.Frame(main_frame, bg="#f4f6fb") button_frame.pack(side="right", padx=120, pady=40, fill="y") btnventas
+= tk.Button( button_frame, bg="#6c5ce7", fg="white", font=("Arial", 18, "bold"), text="Ir a Ventas", command=self.ventas, bd=0, relief="ridge", activebackground="#a29bfe" ) btnventas.pack(pady=30, ipadx=40, ipady=15) btninventario = tk.Button( button_frame,
+bg="#00cec9", fg="white", font=("Arial", 18, "bold"), text="Ir a Inventario", command=self.inventario, bd=0, relief="ridge", activebackground="#81ecec" ) btninventario.pack(pady=30, ipadx=25, ipady=15) btndeber = tk.Button( button_frame, bg="#e74c3c",
+fg="white", font=("Arial", 18, "bold"), text="Ver Deudas", command=self.deber, bd=0, relief="ridge", activebackground="#ff7675" ) btndeber.pack(pady=30, ipadx=25, ipady=15) # Barra inferior footer = tk.Frame(self, bg="#273c75", height=40) footer.pack(side="bottom",
+fill="x") footer.pack_propagate(False) copyright_label = tk.Label( footer, text="2025 Granja Aguilar. Todos los derechos reservados.", bg="#273c75", fg="#bdc3c7", font=("Arial", 10) ) copyright_label.pack(pady=10) class DeberWindow(tk.Toplevel): def __init__(self,
+parent=None): super().__init__(parent) self.title("Facturas Pendientes (Deber)") self.geometry("900x500") self.configure(bg="#f4f6fb") # Aquí puedes agregar el resto del código de la ventana de deudas class LoginWindow(tk.Toplevel): def __init__(self,
+parent, on_success): super().__init__(parent) self.state('zoomed') self.title("Iniciar Sesión") self.configure(bg="#eaf6fb") self.on_success = on_success # Fondo decorativo bg_frame = tk.Frame(self, bg="#eaf6fb") bg_frame.place(relwidth=1, relheight=1)
+# Marco central login_frame = tk.Frame(bg_frame, bg="white", bd=2, relief="groove") login_frame.place(relx=0.5, rely=0.5, anchor="center", width=420, height=440) # Logo (opcional) logo_path = "imagen/registradora.jpg" if os.path.exists(logo_path): logo_img
+= Image.open(logo_path) logo_img = logo_img.resize((100, 100)) self.logo_image = ImageTk.PhotoImage(logo_img) logo_label = tk.Label(login_frame, image=self.logo_image, bg="white") logo_label.pack(pady=(30, 10)) else: logo_label = tk.Label(login_frame,
+text="Pollería Aguilar", font=("Arial", 20, "bold"), bg="white", fg="#2d3e50") logo_label.pack(pady=(30, 10)) # Título tk.Label(login_frame, text="Bienvenido", font=("Segoe UI", 22, "bold"), bg="white", fg="#2d3e50").pack(pady=(0, 10)) # Usuario user_frame
+= tk.Frame(login_frame, bg="white") user_frame.pack(pady=10) user_icon = tk.Label(user_frame, text="👤", font=("Arial", 16), bg="white") user_icon.pack(side="left", padx=5) self.username_entry = tk.Entry(user_frame, font=("Segoe UI", 14), width=22, bd=1,
+relief="solid") self.username_entry.pack(side="left", padx=5) self.username_entry.insert(0, "Polleria Aguilar") # Contraseña pass_frame = tk.Frame(login_frame, bg="white") pass_frame.pack(pady=10) pass_icon = tk.Label(pass_frame, text="🔒", font=("Arial",
+16), bg="white") pass_icon.pack(side="left", padx=5) self.password_entry = tk.Entry(pass_frame, show="*", font=("Segoe UI", 14), width=22, bd=1, relief="solid") self.password_entry.pack(side="left", padx=5) self.password_entry.bind("
+<Return>", lambda event: self.check_login()) # Error label self.error_label = tk.Label(login_frame, text="", fg="red", bg="white", font=("Segoe UI", 10)) self.error_label.pack(pady=5) # Botón ingresar login_btn = tk.Button( login_frame, text="Ingresar", font=("Segoe
+    UI", 14, "bold"), bg="#2d3e50", fg="white", activebackground="#34495e", activeforeground="white", bd=0, relief="ridge", command=self.check_login, cursor="hand2" ) login_btn.pack(pady=25, ipadx=30, ipady=8) # Pie de página tk.Label(login_frame, text="©
+    2025 Pollería Aguilar", bg="white", fg="#7f8c8d", font=("Segoe UI", 9)).pack(side="bottom", pady=10) self.username_entry.focus_set() self.grab_set() self.protocol("WM_DELETE_WINDOW", self.on_close) def check_login(self): username = self.username_entry.get().strip()
+    password = self.password_entry.get().strip() if self.validate_credentials(username, password): self.destroy() self.on_success() else: self.error_label.config(text="Usuario o contraseña incorrectos") def validate_credentials(self, username, password):
+    return username == USERNAME and password == PASSWORD def on_close(self): self.master.destroy() # Archivo principal (index.py o similar) if __name__ == "__main__": root = tk.Tk() root.withdraw() # Oculta la ventana principal hasta el login def start_app():
+    root.deiconify() root.title("Sistema de Gestión de Pollería") root.state('zoomed') root.configure(bg="#f4f6fb") app = Container(root, controller=None) app.pack(fill="both", expand=True) login = LoginWindow(root, on_success=start_app) root.mainloop()
+
+    <!-- Ejemplo básico de estructura HTML para el login -->
+    <!DOCTYPE html>
+    <html lang="es">
+
+    <head>
+        <meta charset="UTF-8">
+        <title>Sistema de Gestión de Pollería</title>
+        <style>
+            body {
+                background: #eaf6fb;
+                font-family: Arial, sans-serif;
+            }
+            
+            .login-box {
+                background: #fff;
+                margin: 100px auto;
+                padding: 40px;
+                width: 350px;
+                border-radius: 8px;
+                box-shadow: 0 0 10px #ccc;
+            }
+            
+            .login-box h2 {
+                color: #2d3e50;
+            }
+            
+            .login-box input {
+                width: 100%;
+                padding: 10px;
+                margin: 10px 0;
+            }
+            
+            .login-box button {
+                background: #2d3e50;
+                color: #fff;
+                padding: 10px 0;
+                width: 100%;
+                border: none;
+                border-radius: 4px;
+                font-size: 16px;
+            }
+        </style>
+    </head>
+
+    <body>
+        <div class="login-box">
+            <h2>Bienvenido</h2>
+            <form method="POST" action="/login">
+                <input type="text" name="username" placeholder="Usuario" required>
+                <input type="password" name="password" placeholder="Contraseña" required>
+                <button type="submit">Ingresar</button>
+            </form>
+        </div>
+    </body>
+
+    </html>

@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Ventas - Pollería</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        /* General */
+        
+        body {
+            background: linear-gradient(135deg, #fff8e1, #ffe0b2);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            color: #333;
+        }
+        
+        .header {
+            background: #ff9800;
+            color: #fff;
+            padding: 20px 30px;
+            font-size: 2em;
+            font-weight: bold;
+            text-align: center;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .container {
+            display: flex;
+            gap: 20px;
+            padding: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .panel,
+        .panel-central,
+        .acciones {
+            background: #fff;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        /* Toast/alertas */
+        
+        .toast {
+            background: rgba(33, 37, 41, 0.95);
+            color: #fff;
+            padding: 12px 16px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+            font-weight: 600;
+            max-width: 320px;
+        }
+        
+        .toast.warn {
+            background: #ff9800;
+            color: #222;
+        }
+        
+        .toast.error {
+            background: #f44336;
+        }
+        
+        .panel {
+            min-width: 280px;
+            max-width: 300px;
+        }
+        
+        .panel-central {
+            flex: 1;
+            max-width: 600px;
+        }
+        
+        .acciones {
+            min-width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        h3 {
+            margin-top: 0;
+            color: #ff9800;
+            font-weight: bold;
+        }
+        
+        label {
+            display: block;
+            margin-top: 10px;
+            font-weight: bold;
+        }
+        
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+        
+        button {
+            padding: 12px;
+            font-size: 1em;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        
+        button:hover {
+            transform: scale(1.05);
+        }
+        
+        .pagar {
+            background: #4caf50;
+            color: #fff;
+        }
+        
+        .ver-facturas {
+            background: #2196f3;
+            color: #fff;
+        }
+        
+        .limpiar {
+            background: #f44336;
+            color: #fff;
+        }
+        
+        .total {
+            text-align: right;
+            font-size: 1.5em;
+            color: #ff9800;
+            margin: 20px 30px 0 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th,
+        td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        th {
+            background: #ffcc80;
+            color: #333;
+        }
+        
+        td button {
+            background: #e57373;
+            color: #fff;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        
+        td button:hover {
+            background: #d32f2f;
+        }
+        /* Responsivo */
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                align-items: center;
+            }
+            .panel,
+            .panel-central,
+            .acciones {
+                width: 100%;
+                max-width: 600px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <i class="fas fa-drumstick-bite"></i> Sistema de Ventas - Pollería
+    </div>
+    <div id="alert-container" style="position:fixed;top:90px;right:20px;z-index:9999"></div>
+    <div class="container">
+        <!-- Panel izquierdo: Información de la venta -->
+        <div class="panel">
+            <h3><i class="fas fa-info-circle"></i> Información de la Venta</h3>
+            <label>N° Factura:</label>
+            <input type="text" id="numero_factura" readonly>
+            <label>Fecha:</label>
+            <input type="text" id="fecha_factura" readonly>
+            <label>Hora:</label>
+            <input type="text" id="hora_factura" readonly>
+            <label>Cliente:</label>
+            <input type="text" id="cliente" placeholder="Nombre del cliente">
+            <label>RUC:</label>
+            <input type="text" id="ruc" placeholder="RUC del cliente">
+            <label>Método de Pago:</label>
+            <select id="metodo_pago">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta de Crédito">Tarjeta de Crédito</option>
+            </select>
+        </div>
+        <!-- Panel central: Detalle de productos -->
+        <div class="panel-central">
+            <h3><i class="fas fa-box"></i> Detalle de Productos</h3>
+            <div>
+                <label>Producto:</label>
+                <input type="text" id="producto" placeholder="Nombre del producto">
+                <label>Precio:</label>
+                <input type="number" id="precio" step="0.01" min="0" placeholder="Precio del producto">
+                <label>Cantidad:</label>
+                <div style="display: flex; gap: 10px;">
+                    <input type="number" id="cantidad" min="1" placeholder="Cantidad">
+                    <select id="unidad">
+                        <option value="Unidades">Unidades</option>
+                        <option value="Cajas">Cajas</option>
+                    </select>
+                </div>
+                <button onclick="agregarProducto()" style="background: #ff9800; color: #fff;">Agregar Producto</button>
+            </div>
+            <table id="tabla-productos">
+                <thead>
+                    <tr>
+                        <th>Producto</th>
+                        <th>Precio (AR$)</th>
+                        <th>Cantidad</th>
+                        <th>Subtotal (AR$)</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Productos agregados aquí -->
+                </tbody>
+            </table>
+        </div>
+        <!-- Panel derecho: Acciones -->
+        <div class="acciones">
+            <button class="pagar" onclick="pagar()"><i class="fas fa-cash-register"></i> Pagar</button>
+            <button class="ver-facturas" onclick="window.location.href='ver facturas.html'"><i class="fas fa-file-invoice"></i> Ver Facturas</button>
+            <button class="limpiar" onclick="limpiarVenta()"><i class="fas fa-trash"></i> Limpiar Venta</button>
+        </div>
+    </div>
+    <div class="total" id="lbl_total">Total: AR$0.00</div>
+    <script>
+        /* Script unificado y mejorado para ventas.html
+                                                                           - Evita duplicados: fusiona productos iguales (nombre + precio).
+                                                                           - Guarda facturas ordenadas por fecha (más recientes primero).
+                                                                           - Registra acciones en historialVentas con fechaISO para orden correcto.
+                                                                        */
+
+        let productos = [];
+        let total = 0.0;
+
+        // Helpers seguros para localStorage
+        function guardarEnLocalStorage(clave, datos) {
+            try {
+                localStorage.setItem(clave, JSON.stringify(datos));
+            } catch (error) {
+                console.error(`Error al guardar en localStorage (${clave}):`, error);
+                alert('Error al guardar los datos. Es posible que el almacenamiento esté lleno.');
+            }
+        }
+
+        function obtenerDeLocalStorage(clave) {
+            try {
+                const datos = localStorage.getItem(clave);
+                return datos ? JSON.parse(datos) : null;
+            } catch (error) {
+                console.error(`Error al recuperar de localStorage (${clave}):`, error);
+                return null;
+            }
+        }
+
+        // Registrar acciones en historialVentas (ordenadas por fechaISO descendente)
+        function registrarAccionEnHistorial(accion, detalles) {
+            const historial = obtenerDeLocalStorage('historialVentas') || [];
+            const registro = {
+                fechaISO: new Date().toISOString(),
+                fechaHora: new Date().toLocaleString('es-AR'),
+                accion,
+                detalles
+            };
+            historial.push(registro);
+            // Ordenar por fechaISO descendente (más recientes primero)
+            historial.sort((a, b) => new Date(b.fechaISO) - new Date(a.fechaISO));
+            guardarEnLocalStorage('historialVentas', historial);
+        }
+
+        // Inicializar datos de factura
+        function nuevaFactura() {
+            document.getElementById('numero_factura').value = generarNumeroFactura();
+            const ahora = new Date();
+            document.getElementById('fecha_factura').value = ahora.toLocaleDateString('es-AR');
+            document.getElementById('hora_factura').value = ahora.toLocaleTimeString('es-AR');
+            document.getElementById('cliente').value = '';
+            document.getElementById('ruc').value = '';
+        }
+
+        // Generador único simple para número de factura
+        function generarNumeroFactura() {
+            const ahora = new Date();
+            return 'FAC-' + ahora.getFullYear() +
+                ('0' + (ahora.getMonth() + 1)).slice(-2) +
+                ('0' + ahora.getDate()).slice(-2) + '-' +
+                ('0' + ahora.getHours()).slice(-2) +
+                ('0' + ahora.getMinutes()).slice(-2) +
+                ('0' + ahora.getSeconds()).slice(-2);
+        }
+
+        // --- Alertas de stock ---
+        const STOCK_LOW_THRESHOLD = 5; // umbral configurable
+
+        function showAlert(message, type = 'warn', timeout = 5000) {
+            try {
+                const container = document.getElementById('alert-container');
+                const el = document.createElement('div');
+                el.className = `toast ${type}`;
+                el.textContent = message;
+                container.appendChild(el);
+                setTimeout(() => {
+                    el.style.transition = 'opacity 300ms';
+                    el.style.opacity = '0';
+                    setTimeout(() => container.removeChild(el), 350);
+                }, timeout);
+            } catch (e) {
+                console.warn('showAlert error', e);
+            }
+        }
+
+        // Consulta el inventario (API) y devuelve el stock del producto (por nombre, case-insensitive)
+        function verificarStock(nombre, cantidadSolicitada) {
+            return fetch('api.php?recurso=inventario')
+                .then(res => res.json())
+                .then(lista => {
+                    if (!Array.isArray(lista)) return {
+                        status: 'unknown'
+                    };
+                    const encontrado = lista.find(item => String(item.nombre).toLowerCase() === String(nombre).toLowerCase());
+                    if (!encontrado) return {
+                        status: 'not_found'
+                    };
+                    const stock = Number(encontrado.cantidad) || 0;
+                    if (stock <= 0) return {
+                        status: 'out',
+                        stock
+                    };
+                    if ((stock - cantidadSolicitada) < 0) return {
+                        status: 'insufficient',
+                        stock
+                    };
+                    if (stock <= STOCK_LOW_THRESHOLD) return {
+                        status: 'low',
+                        stock
+                    };
+                    return {
+                        status: 'ok',
+                        stock
+                    };
+                })
+                .catch(err => {
+                    console.error('Error al verificar inventario:', err);
+                    return {
+                        status: 'error'
+                    };
+                });
+        }
+
+        // Agregar producto: verifica stock en inventario antes de agregar
+        async function agregarProducto() {
+            const nombre = document.getElementById('producto').value.trim();
+            const precio = parseFloat(document.getElementById('precio').value);
+            const cantidad = parseInt(document.getElementById('cantidad').value);
+
+            if (!nombre || isNaN(precio) || isNaN(cantidad) || cantidad <= 0 || precio < 0) {
+                alert('Ingrese el nombre, precio y cantidad válida del producto');
+                return;
+            }
+
+            // Verificar stock remoto antes de agregar
+            const estado = await verificarStock(nombre, cantidad);
+            if (estado.status === 'out') {
+                showAlert(`${nombre} está agotado en stock. No se puede agregar.`, 'error', 6000);
+                return;
+            }
+            if (estado.status === 'insufficient') {
+                showAlert(`No hay suficiente stock de ${nombre} (disponibles: ${estado.stock}). Ajusta la cantidad.`, 'error', 7000);
+                return;
+            }
+            if (estado.status === 'low') {
+                showAlert(`Stock bajo de ${nombre}: ${estado.stock} unidades restantes.`, 'warn', 6000);
+            }
+
+            // Buscar producto idéntico (por nombre y precio)
+            const idx = productos.findIndex(p => p.nombre.toLowerCase() === nombre.toLowerCase() && Number(p.precio) === Number(precio));
+            if (idx !== -1) {
+                // Fusionar: sumar cantidad y recalcular subtotal
+                productos[idx].cantidad += cantidad;
+                productos[idx].subtotal = Number((productos[idx].precio * productos[idx].cantidad).toFixed(2));
+            } else {
+                const subtotal = Number((precio * cantidad).toFixed(2));
+                productos.push({
+                    nombre,
+                    precio: Number(precio.toFixed(2)),
+                    cantidad,
+                    subtotal
+                });
+            }
+
+            // Recalcular total y actualizar tabla
+            recalcularTotal();
+            actualizarTabla();
+
+            // Limpiar campos de producto
+            document.getElementById('producto').value = '';
+            document.getElementById('precio').value = '';
+            document.getElementById('cantidad').value = '';
+        }
+        // Actualiza la tabla de productos en pantalla
+        function actualizarTabla() {
+            const tbody = document.querySelector('#tabla-productos tbody');
+            tbody.innerHTML = '';
+            productos.forEach((p, i) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${p.nombre}</td>
+                        <td>${p.precio.toFixed(2)}</td>
+                        <td>${p.cantidad}</td>
+                        <td>${p.subtotal.toFixed(2)}</td>
+                        <td><button onclick="eliminarProducto(${i})">Eliminar</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        // Elimina un producto de la lista
+        function eliminarProducto(idx) {
+            productos.splice(idx, 1);
+            recalcularTotal();
+            actualizarTabla();
+        }
+
+        // Limpiar venta actual (y registrar los productos que se borraron)
+        function limpiarVenta() {
+            if (productos.length === 0) return;
+            const detalles = productos.map(p => ({...p
+            }));
+            productos = [];
+            recalcularTotal();
+            actualizarTabla();
+
+            registrarAccionEnHistorial('Limpiar Venta', {
+                productos: detalles
+            });
+        }
+
+        // Recalcula el total sumando subtotales y actualiza UI
+        function recalcularTotal() {
+            total = productos.reduce((s, p) => s + Number(p.subtotal), 0);
+            document.getElementById('lbl_total').textContent = `Total: AR$${total.toFixed(2)}`;
+        }
+
+        // Pagar: guarda la venta en el servidor y crea la factura; registra la acción en historial
+        function pagar() {
+            if (productos.length === 0) {
+                alert('No hay productos para pagar');
+                return;
+            }
+
+            const factura = {
+                fecha: new Date().toLocaleDateString('es-AR'),
+                fechaISO: new Date().toISOString(),
+                cliente: document.getElementById('cliente').value || 'Cliente Genérico',
+                ruc: document.getElementById('ruc').value || 'Sin RUC',
+                numero: document.getElementById('numero_factura').value,
+                hora: document.getElementById('hora_factura').value,
+                productos: productos.map(p => ({...p
+                })),
+                total: Number(total.toFixed(2)),
+                metodoPago: document.getElementById('metodo_pago').value
+            };
+
+            // Intentar guardar la venta completa en el servidor
+            fetch('api.php?recurso=ventas', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(factura)
+                }).then(response => response.json())
+                .then(data => console.log('Venta guardada en servidor:', data))
+                .catch(err => {
+                    console.error('Error guardando venta en servidor:', err);
+                    // Fallback: guardar en localStorage si el servidor falla
+                    const facturasLS = obtenerDeLocalStorage('facturas') || [];
+                    facturasLS.push(factura);
+                    guardarEnLocalStorage('facturas', facturasLS);
+                });
+
+            // Crear registro en tabla facturas (solo numero + total)
+            fetch('api.php?recurso=facturas', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        numero: factura.numero,
+                        total: factura.total
+                    })
+                }).then(response => response.json())
+                .then(data => console.log('Factura creada en servidor:', data))
+                .catch(err => console.error('Error creando factura en servidor:', err));
+
+            // Registrar en historial local
+            registrarAccionEnHistorial('Pagar Venta', factura);
+
+            alert(`Pago realizado\nMétodo de Pago: ${factura.metodoPago}\nTotal pagado: AR$${factura.total.toFixed(2)}\nFactura: ${factura.numero}`);
+
+            // Reiniciar venta localmente
+            productos = [];
+            total = 0.0;
+            actualizarTabla();
+            recalcularTotal();
+            nuevaFactura();
+
+            // Abrir vista de facturas
+            window.location.href = 'ver facturas.html';
+        }
+
+        // Inicializar nueva factura al cargar
+        nuevaFactura();
+
+        // Comprobar inventario al cargar y mostrar alertas agregadas
+        function checkInventoryOnLoad() {
+            fetch('api.php?recurso=inventario')
+                .then(res => res.json())
+                .then(lista => {
+                    if (!Array.isArray(lista)) return;
+                    const bajos = [];
+                    const agotados = [];
+                    lista.forEach(item => {
+                        const stock = Number(item.cantidad) || 0;
+                        if (stock <= 0) agotados.push(item.nombre);
+                        else if (stock <= STOCK_LOW_THRESHOLD) bajos.push(`${item.nombre} (${stock})`);
+                    });
+                    if (agotados.length) showAlert('Productos agotados: ' + agotados.join(', '), 'error', 8000);
+                    if (bajos.length) showAlert('Stock bajo: ' + bajos.join(', '), 'warn', 7000);
+                })
+                .catch(err => console.warn('No se pudo comprobar inventario al cargar:', err));
+        }
+
+        checkInventoryOnLoad();
+
+        // Opcional: restaurar últimas facturas/historial en consola para debug
+        // console.log('Facturas guardadas:', obtenerDeLocalStorage('facturas'));
+        // console.log('Historial guardado:', obtenerDeLocalStorage('historialVentas'));
+    </script>
+</body>
+
+</html>

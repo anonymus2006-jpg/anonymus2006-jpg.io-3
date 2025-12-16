@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Inventario</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(to right, #6a11cb, #2575fc);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            background: #273c75;
+            color: #fff;
+            padding: 20px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+            font-size: 2.5em;
+        }
+        
+        form {
+            background: #f9fafc;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+        
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 1em;
+        }
+        
+        button {
+            background: #27ae60;
+            color: #fff;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        
+        button:hover {
+            background: #229954;
+            transform: scale(1.05);
+        }
+        
+        button.edit {
+            background: #f39c12;
+        }
+        
+        button.delete {
+            background: #e74c3c;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        
+        th {
+            background: #34495e;
+            color: #fff;
+        }
+        
+        tr:hover {
+            background: #f1f1f1;
+        }
+        
+        .notification {
+            display: none;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 1em;
+            text-align: center;
+        }
+        
+        .notification.success {
+            background: #27ae60;
+            color: #fff;
+        }
+        
+        .notification.error {
+            background: #e74c3c;
+            color: #fff;
+        }
+        
+        .low-stock {
+            background: #f39c12;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9em;
+        }
+        
+        .row-low {
+            background: linear-gradient(90deg, rgba(243, 156, 18, 0.12), rgba(243, 156, 18, 0.06));
+        }
+        
+        .row-out {
+            background: linear-gradient(90deg, rgba(231, 76, 60, 0.14), rgba(231, 76, 60, 0.06));
+            color: #b71c1c;
+        }
+        
+        .badge-low {
+            background: #f39c12;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+        
+        .badge-out {
+            background: #e74c3c;
+            color: #fff;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.85em;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Gestión de Inventario</h1>
+        <div id="notification" class="notification"></div>
+        <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap">
+            <button id="btn-refrescar" style="background:#3498db;color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer">Refrescar desde servidor</button>
+            <input id="search-inventario" placeholder="Buscar producto, proveedor..." style="padding:8px;border-radius:8px;border:1px solid #ccc;min-width:220px" />
+            <button id="btn-download-pdf" style="background:#2ecc71;color:#fff;padding:8px 12px;border-radius:8px;border:none;cursor:pointer">Descargar PDF</button>
+            <div id="resumen-bajos" style="font-weight:700;color:#c0392b"></div>
+        </div>
+        <form id="form-producto">
+            <label>Nombre del Producto:</label>
+            <input type="text" id="nombre" required>
+            <label>Proveedor:</label>
+            <input type="text" id="proveedor" required>
+            <label>Precio de Venta:</label>
+            <input type="number" id="precio" step="0.01" min="0" required>
+            <label>Costo:</label>
+            <input type="number" id="costo" step="0.01" min="0" required>
+            <label>Stock:</label>
+            <input type="number" id="stock" min="0" required>
+            <input type="hidden" id="producto_id">
+            <button type="submit">Agregar</button>
+            <button type="button" id="btn-limpiar">Limpiar</button>
+        </form>
+        <h2>Lista de Productos</h2>
+        <table id="tabla-productos">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Proveedor</th>
+                    <th>Precio</th>
+                    <th>Costo</th>
+                    <th>Stock</th>
+                    <th>Ganancia</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="inventarioTableBody">
+                <!-- Los productos se cargarán aquí con JS -->
+            </tbody>
+        </table>
+    </div>
+    <!-- Librerías para generar PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <script>
+        let inventario = JSON.parse(localStorage.getItem('inventario')) || [];
+        const STOCK_LOW_THRESHOLD = 5;
+
+        // Cargar productos: intenta desde API, si falla usa localStorage
+        function cargarProductos() {
+            fetch('api.php?recurso=inventario')
+                .then(res => res.json())
+                .then(data => {
+                    if (!Array.isArray(data)) throw new Error('Respuesta inválida');
+                    inventario = data.map(item => ({
+                        id: item.id || item.ID || item.Id || null,
+                        nombre: item.nombre,
+                        proveedor: item.proveedor || item.proveedor || '',
+                        precio: parseFloat(item.precio) || 0,
+                        costo: parseFloat(item.costo) || 0,
+                        stock: parseInt(item.cantidad || item.stock) || 0
+                    }));
+                    renderTabla();
+                    actualizarResumenBajos();
+                })
+                .catch(err => {
+                    console.warn('No se pudo obtener inventario del servidor, usando localStorage:', err);
+                    inventario = JSON.parse(localStorage.getItem('inventario')) || [];
+                    renderTabla();
+                    actualizarResumenBajos();
+                });
+        }
+
+        let searchTerm = '';
+
+        function renderTabla() {
+            const tbody = document.querySelector('#tabla-productos tbody');
+            tbody.innerHTML = '';
+            const lista = searchTerm ? inventario.filter(p => (p.nombre || '').toLowerCase().includes(searchTerm) || (p.proveedor || '').toLowerCase().includes(searchTerm)) : inventario;
+            lista.forEach((prod, index) => {
+                const ganancia = (prod.precio - prod.costo).toFixed(2);
+                const low = prod.stock <= STOCK_LOW_THRESHOLD && prod.stock > 0;
+                const out = prod.stock <= 0;
+                const rowClass = out ? 'row-out' : (low ? 'row-low' : '');
+                const badge = out ? `<span class="badge-out">AGOTADO</span>` : (low ? `<span class="badge-low">Bajo (${prod.stock})</span>` : prod.stock);
+                const displayId = prod.id ? prod.id : (index + 1);
+                tbody.innerHTML += `
+                    <tr class="${rowClass}">
+                        <td>${displayId}</td>
+                        <td>${prod.nombre}</td>
+                        <td>${prod.proveedor || ''}</td>
+                        <td>${prod.precio.toFixed(2)}</td>
+                        <td>${prod.costo.toFixed(2)}</td>
+                        <td>${badge}</td>
+                        <td>${ganancia}</td>
+                        <td>
+                            <button class="edit" onclick="editarProducto(${index})">Editar</button>
+                            <button class="delete" onclick="eliminarProducto(${index})">Eliminar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function actualizarResumenBajos() {
+            const resumen = document.getElementById('resumen-bajos');
+            const bajos = inventario.filter(p => p.stock > 0 && p.stock <= STOCK_LOW_THRESHOLD).map(p => `${p.nombre}(${p.stock})`);
+            const agotados = inventario.filter(p => p.stock <= 0).map(p => p.nombre);
+            let parts = [];
+            if (agotados.length) parts.push('Agotados: ' + agotados.join(', '));
+            if (bajos.length) parts.push('Bajos: ' + bajos.join(', '));
+            resumen.textContent = parts.join(' — ');
+        }
+
+        function guardarInventario() {
+            localStorage.setItem('inventario', JSON.stringify(inventario));
+        }
+
+        function eliminarProducto(index) {
+            if (!confirm('¿Está seguro de eliminar este producto?')) return;
+            const prod = inventario[index];
+            // Intentar eliminar en servidor si tiene id
+            if (prod && prod.id) {
+                fetch(`api.php?recurso=inventario&id=${prod.id}`, {
+                        method: 'DELETE'
+                    })
+                    .then(res => {
+                        if (!res.ok) throw new Error('No se pudo eliminar en servidor');
+                        showNotification('Producto eliminado (servidor)', 'success');
+                        cargarProductos();
+                    })
+                    .catch(err => {
+                        console.warn('Eliminar en servidor falló, eliminando localmente', err);
+                        inventario.splice(index, 1);
+                        guardarInventario();
+                        renderTabla();
+                        showNotification('Producto eliminado (local)', 'success');
+                    });
+            } else {
+                inventario.splice(index, 1);
+                guardarInventario();
+                renderTabla();
+                showNotification('Producto eliminado (local)', 'success');
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.style.display = 'block';
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3000);
+        }
+
+        // Agregar o actualizar un producto
+        document.getElementById('form-producto').onsubmit = function(e) {
+            e.preventDefault(); // Evitar el comportamiento por defecto del formulario
+            const id = document.getElementById('producto_id').value; // ID oculto para editar
+            const datos = {
+                nombre: document.getElementById('nombre').value.trim(),
+                proveedor: document.getElementById('proveedor').value.trim(),
+                precio: parseFloat(document.getElementById('precio').value),
+                costo: parseFloat(document.getElementById('costo').value),
+                stock: parseInt(document.getElementById('stock').value),
+            };
+
+            // Validar los datos antes de agregar o actualizar
+            if (!datos.nombre || !datos.proveedor || isNaN(datos.precio) || isNaN(datos.costo) || isNaN(datos.stock)) {
+                showNotification('Por favor, complete todos los campos correctamente.', 'error');
+                return;
+            }
+
+            // Si tiene id, intentamos eliminar el registro antiguo en servidor y volver a crear uno nuevo (update emulado)
+            if (id) {
+                const prodIndex = inventario.findIndex(p => String(p.id) === String(id));
+                const prod = inventario[prodIndex];
+                if (prod && prod.id) {
+                    fetch(`api.php?recurso=inventario&id=${prod.id}`, {
+                            method: 'DELETE'
+                        })
+                        .then(res => {
+                            if (!res.ok) throw new Error('No se pudo actualizar en servidor');
+                            // Luego crear nuevo
+                            return fetch('api.php?recurso=inventario', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/json'
+                                },
+                                body: JSON.stringify(datos)
+                            });
+                        })
+                        .then(r2 => r2.json())
+                        .then(() => {
+                            showNotification('Producto actualizado (servidor)', 'success');
+                            cargarProductos();
+                            limpiarCampos();
+                        })
+                        .catch(err => {
+                            console.warn('Update en servidor falló, actualizando localmente', err);
+                            // fallback local
+                            if (prodIndex !== -1) inventario[prodIndex] = datos;
+                            guardarInventario();
+                            renderTabla();
+                            showNotification('Producto actualizado (local)', 'success');
+                            limpiarCampos();
+                        });
+                } else {
+                    // Sin id, solo actualizar local
+                    if (prodIndex !== -1) inventario[prodIndex] = datos;
+                    guardarInventario();
+                    renderTabla();
+                    showNotification('Producto actualizado (local)', 'success');
+                    limpiarCampos();
+                }
+            } else {
+                // Crear nuevo: intentar en servidor, fallback local
+                fetch('api.php?recurso=inventario', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify(datos)
+                    })
+                    .then(res => res.json())
+                    .then(resp => {
+                        showNotification('Producto agregado (servidor)', 'success');
+                        cargarProductos();
+                        limpiarCampos();
+                    })
+                    .catch(err => {
+                        console.warn('No se pudo agregar en servidor, guardando localmente', err);
+                        inventario.push(datos);
+                        guardarInventario();
+                        renderTabla();
+                        showNotification('Producto agregado (local)', 'success');
+                        limpiarCampos();
+                    });
+            }
+        };
+
+        cargarProductos();
+        document.getElementById('btn-refrescar').addEventListener('click', () => {
+            cargarProductos();
+            showNotification('Refrescado desde servidor', 'success');
+        });
+        // Búsqueda en vivo
+        document.getElementById('search-inventario').addEventListener('input', (e) => {
+            searchTerm = e.target.value.trim().toLowerCase();
+            renderTabla();
+        });
+
+        // Descargar PDF
+        document.getElementById('btn-download-pdf').addEventListener('click', () => {
+            descargarPDF();
+        });
+
+        function descargarPDF() {
+            try {
+                const {
+                    jsPDF
+                } = window.jspdf;
+                const doc = new jsPDF();
+                const dateStr = new Date().toLocaleString('es-AR');
+                const filenameDate = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+                const title = 'Inventario';
+
+                // Ordenar por nombre
+                const rows = [...inventario].sort((a, b) => (a.nombre || '').localeCompare(b.nombre || '')).map((p, idx) => [p.id || idx + 1, p.nombre, p.proveedor || '', p.precio.toFixed(2), p.costo.toFixed(2), p.stock, (p.precio - p.costo).toFixed(2)]);
+
+                doc.setFontSize(16);
+                doc.text(title, 14, 20);
+                doc.setFontSize(10);
+                doc.text('Fecha: ' + dateStr, 14, 30);
+
+                doc.autoTable({
+                    head: [
+                        ['ID', 'Nombre', 'Proveedor', 'Precio', 'Costo', 'Stock', 'Ganancia']
+                    ],
+                    body: rows,
+                    startY: 40,
+                    styles: {
+                        fontSize: 9
+                    }
+                });
+
+                doc.save(`Inventario - ${filenameDate}.pdf`);
+            } catch (e) {
+                console.error('Error generando PDF', e);
+                showNotification('No se pudo generar el PDF', 'error');
+            }
+        }
+    </script>
+</body>
+
+</html>

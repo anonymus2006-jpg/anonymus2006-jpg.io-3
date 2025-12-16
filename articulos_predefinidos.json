@@ -1,0 +1,17 @@
+[
+  {
+    "nombre": "Producto Ejemplo 1",
+    "precio": 10.0,
+    "categoria": "General"
+  },
+  {
+    "nombre": "Producto Ejemplo 2",
+    "precio": 25.5,
+    "categoria": "General"
+  },
+  {
+    "nombre": "Producto Ejemplo 3",
+    "precio": 15.75,
+    "categoria": "General"
+  }
+]

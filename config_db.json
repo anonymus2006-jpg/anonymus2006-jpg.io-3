@@ -1,0 +1,7 @@
+{
+    "server": "bernardino\\MSSQLSERVER01",
+    "database": "PolleriaDB",
+    "integratedSecurity": true,
+    "username": "",
+    "password": ""
+}

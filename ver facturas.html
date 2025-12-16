@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Facturas Generadas</title>
+    <style>
+        body {
+            background: #f4f6fb;
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            background: #273c75;
+            color: #fff;
+            padding: 20px;
+            border-radius: 8px 8px 0 0;
+            text-align: center;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+        
+        th {
+            background: #34495e;
+            color: #fff;
+        }
+        
+        tr:hover {
+            background: #f1f1f1;
+        }
+        
+        .btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #00b894;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        
+        .btn:hover {
+            background: #019875;
+            transform: scale(1.05);
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .ver-facturas {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #273c75;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 1em;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        
+        .ver-facturas:hover {
+            background: #1c2541;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Facturas Generadas</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>N° Factura</th>
+                    <th>Cliente</th>
+                    <th>RUC</th>
+                    <th>Fecha</th>
+                    <th>Hora</th>
+                    <th>Método de Pago</th>
+                    <th>Total (AR$)</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="facturasTableBody">
+                <!-- Facturas se cargarán aquí -->
+            </tbody>
+        </table>
+        <button class="btn btn-danger" onclick="limpiarFacturas()">Limpiar Todas las Facturas</button>
+        <button class="ver-facturas" onclick="window.location.href='ventas.html'">Volver a Ventas</button>
+    </div>
+
+    <script>
+        /**
+         * Cargar facturas desde el servidor (api.php). Si falla, usar localStorage como fallback.
+         */
+        function cargarFacturas() {
+            const tbody = document.getElementById('facturasTableBody');
+            tbody.innerHTML = '';
+
+            fetch('api.php?recurso=facturas')
+                .then(response => response.json())
+                .then(facturas => {
+                    if (!Array.isArray(facturas) || facturas.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="8">No hay facturas registradas</td></tr>';
+                        return;
+                    }
+
+                    facturas.forEach((factura, index) => {
+                        const total = typeof factura.total === 'number' ? factura.total : parseFloat(factura.total) || 0;
+                        const fecha = factura.fecha || factura.fechaISO || '';
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${factura.numero}</td>
+                                <td>${factura.cliente || ''}</td>
+                                <td>${factura.ruc || ''}</td>
+                                <td>${fecha}</td>
+                                <td>${factura.hora || ''}</td>
+                                <td>${factura.metodoPago || ''}</td>
+                                <td>${total.toFixed(2)}</td>
+                                <td>
+                                    <button class="btn btn-danger" onclick="eliminarFactura(${index})">Eliminar</button>
+                                </td>
+                            </tr>
+                        `;
+                    });
+                })
+                .catch(err => {
+                    console.warn('No se pudo obtener facturas del servidor, usando localStorage:', err);
+                    // Fallback a localStorage
+                    try {
+                        const facturas = JSON.parse(localStorage.getItem('facturas')) || [];
+                        if (facturas.length === 0) {
+                            tbody.innerHTML = '<tr><td colspan="8">No hay facturas registradas</td></tr>';
+                            return;
+                        }
+                        facturas.forEach((factura, index) => {
+                            tbody.innerHTML += `
+                                <tr>
+                                    <td>${factura.numero}</td>
+                                    <td>${factura.cliente}</td>
+                                    <td>${factura.ruc}</td>
+                                    <td>${factura.fecha}</td>
+                                    <td>${factura.hora}</td>
+                                    <td>${factura.metodoPago}</td>
+                                    <td>${(factura.total || 0).toFixed(2)}</td>
+                                    <td>
+                                        <button class="btn btn-danger" onclick="eliminarFactura(${index})">Eliminar</button>
+                                    </td>
+                                </tr>
+                            `;
+                        });
+                    } catch (error) {
+                        console.error('Error al cargar las facturas desde localStorage:', error);
+                        tbody.innerHTML = '<tr><td colspan="8">No hay facturas registradas</td></tr>';
+                    }
+                });
+        }
+
+        /**
+         * Función para eliminar una factura específica.
+         * @param {number} index - Índice de la factura a eliminar.
+         */
+        function eliminarFactura(index) {
+            try {
+                const facturas = JSON.parse(localStorage.getItem('facturas')) || [];
+                facturas.splice(index, 1); // Eliminar la factura del array
+                localStorage.setItem('facturas', JSON.stringify(facturas)); // Actualizar localStorage
+                cargarFacturas(); // Recargar la tabla
+            } catch (error) {
+                console.error('Error al eliminar la factura:', error);
+                alert('Hubo un problema al eliminar la factura.');
+            }
+        }
+
+        /**
+         * Función para limpiar todas las facturas del almacenamiento.
+         */
+        function limpiarFacturas() {
+            if (!confirm('¿Estás seguro de que deseas eliminar todas las facturas?')) return;
+            // Intentar limpiar en el servidor no está implementado; limpiar localStorage como medida local
+            try {
+                localStorage.removeItem('facturas');
+                cargarFacturas();
+            } catch (error) {
+                console.error('Error al limpiar las facturas:', error);
+                alert('Hubo un problema al limpiar las facturas.');
+            }
+        }
+
+        // Inicializar la tabla al cargar la página
+        cargarFacturas();
+    </script>
+</body>
+
+</html>
